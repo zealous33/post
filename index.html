@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kyrsai PHC Weather Station - Interactive Dashboard with Forecast</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header Section -->
+        <header class="header">
+            <div class="header-content">
+                <h1>Kyrsai PHC Weather Station</h1>
+                <p class="subtitle">Real-Time Weather Monitoring & 7-Day Forecast Dashboard</p>
+                <div class="header-meta">
+                    <span class="location">📍 Meghalaya, India (25.467°N, 91.366°E)</span>
+                    <span class="last-updated">Last Updated: <span id="currentDateTime"></span></span>
+                    <span class="connection-status" id="connectionStatus">🟢 Connected</span>
+                </div>
+            </div>
+            <div class="system-accuracy">
+                <div class="accuracy-gauge-header">
+                    <div class="accuracy-value" id="systemAccuracy">92%</div>
+                    <div class="accuracy-label">System Accuracy</div>
+                </div>
+                <div class="accuracy-bar-container">
+                    <div class="accuracy-bar" id="systemAccuracyBar"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Forecast Controls Section -->
+        <section class="forecast-controls-section">
+            <div class="card forecast-controls-card">
+                <div class="card__header">
+                    <h3>Forecast & Data Controls</h3>
+                    <div class="data-stats">
+                        <span id="historicalDataCount">Historical: 0 records</span>
+                        <span id="forecastDataCount">Forecast: 0 records</span>
+                    </div>
+                </div>
+                <div class="card__body">
+                    <div class="controls-row">
+                        <div class="control-group">
+                            <button class="btn btn--primary" id="refreshForecast">🔄 Refresh Forecast</button>
+                            <button class="btn btn--outline" id="downloadCSV">📊 Download CSV</button>
+                        </div>
+                        <div class="toggle-group">
+                            <label class="toggle">
+                                <input type="checkbox" id="showHistorical" checked>
+                                <span class="toggle-label">Show Historical</span>
+                            </label>
+                            <label class="toggle">
+                                <input type="checkbox" id="showForecast" checked>
+                                <span class="toggle-label">Show Forecast</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Dashboard Grid -->
+        <div class="dashboard-main">
+            <!-- Current Weather Panel -->
+            <section class="current-weather-section">
+                <div class="card current-weather-card">
+                    <div class="card__header">
+                        <h2>Current Weather</h2>
+                        <div class="weather-controls">
+                            <span class="accuracy-indicator" id="currentAccuracy">Accuracy: 94%</span>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <div class="weather-display">
+                            <div class="weather-current">
+                                <div class="temp-value" id="currentTemp">--°C</div>
+                                <div class="weather-desc" id="weatherDescription">Loading...</div>
+                                <div class="weather-details">
+                                    <div class="detail-item">
+                                        <span class="detail-label">Humidity</span>
+                                        <span class="detail-value" id="currentHumidity">--%</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Pressure</span>
+                                        <span class="detail-value" id="currentPressure">-- hPa</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Wind</span>
+                                        <span class="detail-value" id="currentWind">-- m/s</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="detail-label">Rainfall</span>
+                                        <span class="detail-value" id="currentRainfall">-- mm</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Data Status Panel -->
+            <section class="data-status-section">
+                <div class="card data-status-card">
+                    <div class="card__header">
+                        <h3>Data Status</h3>
+                        <span class="data-quality" id="dataQuality">🟢 Excellent</span>
+                    </div>
+                    <div class="card__body">
+                        <div class="status-grid">
+                            <div class="status-item">
+                                <span class="status-label">Historical Data</span>
+                                <span class="status-value" id="historicalStatus">Loading...</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Forecast Data</span>
+                                <span class="status-value" id="forecastStatus">Loading...</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Last Forecast Update</span>
+                                <span class="status-value" id="lastForecastUpdate">--</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Coverage Period</span>
+                                <span class="status-value" id="coveragePeriod">7 days ahead</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Charts Navigation -->
+        <section class="charts-navigation">
+            <div class="card">
+                <div class="card__header">
+                    <h3>Weather Parameters</h3>
+                </div>
+                <div class="card__body">
+                    <div class="nav-tabs">
+                        <button class="nav-tab active" data-chart="temperature">Temperature</button>
+                        <button class="nav-tab" data-chart="humidity">Humidity</button>
+                        <button class="nav-tab" data-chart="pressure">Pressure</button>
+                        <button class="nav-tab" data-chart="wind">Wind</button>
+                        <button class="nav-tab" data-chart="rainfall">Rainfall</button>
+                        <button class="nav-tab" data-chart="table">Data Table</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chart Display Section -->
+        <section class="chart-display-section">
+            <div class="card chart-display-card">
+                <div class="card__header">
+                    <h3 id="chartTitle">Temperature Trend</h3>
+                    <div class="chart-controls">
+                        <select class="form-control" id="timeRangeSelector">
+                            <option value="24">Last 24 Hours</option>
+                            <option value="72">Last 3 Days</option>
+                            <option value="168" selected>Last 7 Days</option>
+                            <option value="336">Last 14 Days</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card__body">
+                    <!-- Temperature Chart -->
+                    <div id="temperatureChartContainer" class="chart-container active" style="position: relative; height: 400px;">
+                        <canvas id="temperatureChart"></canvas>
+                    </div>
+                    
+                    <!-- Humidity Chart -->
+                    <div id="humidityChartContainer" class="chart-container" style="position: relative; height: 400px;">
+                        <canvas id="humidityChart"></canvas>
+                    </div>
+                    
+                    <!-- Pressure Chart -->
+                    <div id="pressureChartContainer" class="chart-container" style="position: relative; height: 400px;">
+                        <canvas id="pressureChart"></canvas>
+                    </div>
+                    
+                    <!-- Wind Chart -->
+                    <div id="windChartContainer" class="chart-container" style="position: relative; height: 400px;">
+                        <canvas id="windChart"></canvas>
+                    </div>
+                    
+                    <!-- Rainfall Chart -->
+                    <div id="rainfallChartContainer" class="chart-container" style="position: relative; height: 400px;">
+                        <canvas id="rainfallChart"></canvas>
+                    </div>
+                    
+                    <!-- Data Table -->
+                    <div id="tableContainer" class="chart-container">
+                        <div class="table-wrapper">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date & Time (UTC)</th>
+                                        <th>Type</th>
+                                        <th>Temp (°C)</th>
+                                        <th>Humidity (%)</th>
+                                        <th>Pressure (hPa)</th>
+                                        <th>Wind (m/s)</th>
+                                        <th>Direction (°)</th>
+                                        <th>Rainfall (mm)</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dataTableBody">
+                                    <!-- Data rows will be populated here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="data-source">
+                    <strong>Data Sources:</strong> Kyrsai PHC Weather Station (Historical) • Open-Meteo Forecast API (Predictions)
+                </div>
+                <div class="api-integration">
+                    <strong>Integration:</strong> 15-minute interval forecasts • Linear interpolation for pressure data
+                </div>
+                <div class="technical-info">
+                    <strong>Coverage:</strong> Historical + 7-day forecast • Location: 25.467°N, 91.366°E • Timezone: Asia/Kolkata
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p id="loadingMessage">Loading weather data...</p>
+        </div>
+    </div>
+
+    <!-- Status Messages -->
+    <div id="statusMessages" class="status-messages"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
